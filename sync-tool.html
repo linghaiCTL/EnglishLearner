@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>手帐打轴小工具 · Lyric Sync Studio</title>
+  <link rel="stylesheet" href="./css/style.css" />
+  <style>
+    .studio-wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 28px 20px 80px;
+    }
+    .studio-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-paper);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-paper);
+      margin-bottom: 20px;
+    }
+    .studio-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .studio-header h1 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 24px;
+    }
+    .studio-steps {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--ink-secondary);
+      font-size: 14px;
+      line-height: 1.8;
+    }
+    .studio-controls-bar {
+      position: sticky;
+      top: 12px;
+      z-index: 30;
+      background: rgba(255, 253, 248, 0.96);
+      backdrop-filter: blur(10px);
+      border: 1.5px solid var(--accent-primary);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-lifted);
+      margin-bottom: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .studio-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .studio-select {
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-paper);
+      background: var(--bg-card-soft);
+      font-size: 13.5px;
+      color: var(--ink-primary);
+    }
+    .tap-btn {
+      padding: 10px 20px;
+      border-radius: 999px;
+      background: var(--accent-primary);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(200, 90, 50, 0.3);
+    }
+    .tap-btn:hover { background: #b44c26; }
+    .sync-line-row {
+      display: grid;
+      grid-template-columns: 44px 140px minmax(0, 1fr) auto;
+      gap: 12px;
+      align-items: center;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-paper);
+      background: var(--bg-card);
+      margin-bottom: 8px;
+    }
+    .sync-line-row.is-cursor {
+      border-color: var(--accent-primary);
+      background: #fff9ec;
+      box-shadow: 0 3px 12px rgba(200, 90, 50, 0.12);
+    }
+    .sync-time-box {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+    }
+    .nudge-btn {
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--border-paper);
+      background: var(--bg-card-soft);
+      font-size: 11px;
+    }
+    .sync-lyric-preview {
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: 14.5px;
+      white-space: pre-line;
+    }
+    .export-area {
+      width: 100%;
+      min-height: 150px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-paper);
+      background: var(--bg-card-soft);
+      color: var(--ink-primary);
+    }
+    @media (max-width: 720px) {
+      .sync-line-row {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="studio-wrap">
+    <section class="studio-card">
+      <div class="studio-header">
+        <h1>🛠 听歌学英语手帐 · 打轴小工具</h1>
+        <a class="mini-pill-btn" href="./index.html">← 返回手帐主页</a>
+      </div>
+      <ol class="studio-steps">
+        <li>选择要校准的期号，点<strong>「加载本地 MP3」</strong>（如果你已经把 MP3 放进 <code>audio/</code> 文件夹，会自动载入）。</li>
+        <li>点击播放音乐，每唱到<strong>黄色高亮那一句的开头</strong>，就按一下键盘 <strong><code>S</code> 键（或点击红色按钮）</strong>，光标会自动跳到下一句！</li>
+        <li>全部打完后，点击<strong>「下载更新后的歌曲 JS 文件」</strong>，直接覆盖 <code>songs/</code> 目录里的对应文件即可永久生效。</li>
+      </ol>
+    </section>
+
+    <section class="studio-controls-bar">
+      <div class="studio-row">
+        <select class="studio-select" id="songSelect" aria-label="选择歌曲"></select>
+        <label class="mini-pill-btn primary-pill">
+          <input type="file" id="studioAudioInput" accept="audio/*" hidden />
+          📂 加载本地 MP3
+        </label>
+        <button class="mini-pill-btn" id="studioPlayBtn" type="button">▶ 播放 / 暂停</button>
+        <button class="mini-pill-btn" id="studioBackBtn" type="button">⏪ -3s</button>
+        <span class="time-label" id="studioClock" style="font-size:14px;font-weight:700;color:var(--ink-primary);min-width:66px;">00:00.0</span>
+        <input type="range" class="scrubber" id="studioScrubber" min="0" max="100" step="0.1" value="0" />
+      </div>
+      <div class="studio-row" style="justify-content:space-between;">
+        <button class="tap-btn" id="tapStampBtn" type="button">
+          ⏱ 记录当前句起点（快捷键 S）
+        </button>
+        <div class="studio-row">
+          <button class="mini-pill-btn" id="resetCursorBtn" type="button">↩ 光标回到第 1 句</button>
+          <button class="mini-pill-btn primary-pill" id="downloadJsBtn" type="button">💾 下载更新后的歌曲 JS 文件</button>
+        </div>
+      </div>
+    </section>
+
+    <div id="syncLinesContainer"></div>
+
+    <section class="studio-card" style="margin-top:20px;">
+      <div class="studio-header">
+        <h2 style="margin:0;font-family:var(--font-serif);font-size:18px;">导出预览（也可一键复制时间数组）</h2>
+        <button class="mini-pill-btn" id="copyTimestampsBtn" type="button">📋 仅复制时间点 JSON</button>
+      </div>
+      <textarea class="export-area" id="exportPreview" readonly></textarea>
+    </section>
+  </div>
+
+  <audio id="studioAudio" preload="metadata"></audio>
+  <div class="toast" id="toast"></div>
+
+  <script>window.SONG_JOURNAL = [];</script>
+  <script src="./songs/vol-01-welcome-to-new-york.js"></script>
+  <script src="./js/sync-tool.js"></script>
+</body>
+</html>
